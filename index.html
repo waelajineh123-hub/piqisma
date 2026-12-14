@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PiQisma</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101923;color:#fff;font-family:Arial,sans-serif;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.logo{font-size:27px;font-weight:bold;color:#a9e66e}
+.logo span{color:#fff}
+.tag{color:#9eabb7;font-size:13px}
+h1{font-size:27px;margin-bottom:8px}
+p{color:#aab6c2;line-height:1.6}
+.card{background:#1b2937;padding:19px;border-radius:17px;margin:17px 0}
+.balance{font-size:34px;font-weight:bold;color:#a9e66e;margin:12px 0}
+button{background:#a9e66e;color:#14202a;border:0;padding:14px;border-radius:11px;font-size:16px;font-weight:bold;width:100%;cursor:pointer}
+input,select{width:100%;padding:14px;margin:8px 0 15px;border:1px solid #344454;border-radius:10px;background:#101923;color:white;font-size:16px}
+label{color:#cbd5df;font-size:14px}
+h3{margin-top:0}
+.item{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #344454}
+.small{font-size:13px;color:#9eabb7}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">π <span>PiQisma</span></div>
+ <div class="tag">SMART EXPENSES</div>
+</header>
+
+<h1>قسّم مصاريفك بذكاء 💚</h1>
+<p>اجمع مصاريف أصدقائك واحسب حصة كل شخص بسهولة.</p>
+
+<div class="card">
+ <div class="small">إجمالي مصاريف المجموعة</div>
+ <div class="balance" id="total">0.00 Pi</div>
+ <div class="small">عدد المصاريف المسجلة</div>
+ <h3 id="count">0</h3>
+</div>
+
+<div class="card">
+ <h3>➕ أضف مصروفاً جديداً</h3>
+ <label>وصف المصروف</label>
+ <input id="desc" placeholder="مثلاً: فاتورة المطعم">
+ <label>المبلغ بعملة Pi</label>
+ <input id="amount" type="number" min="0.01" step="0.01" placeholder="مثلاً: 10">
+ <label>من دفع؟</label>
+ <input id="person" placeholder="اسم الشخص">
+ <button onclick="addExpense()">إضافة المصروف</button>
+</div>
+
+<div class="card">
+ <h3>📋 سجل المصاريف</h3>
+ <div id="list"><p>لا توجد مصاريف بعد.</p></div>
+</div>
+
+<div class="card">
+ <h3>🤝 كيف يعمل PiQisma؟</h3>
+ <p>1. سجّل المصاريف المشتركة.</p>
+ <p>2. احسب إجمالي ما دفعته المجموعة.</p>
+ <p>3. اعرف حصة كل شخص.</p>
+ <p>4. نضيف لاحقاً تسوية المدفوعات باستخدام Pi.</p>
+</div>
+
+<script>
+let expenses=JSON.parse(localStorage.getItem("piqisma")||"[]");
+
+function render(){
+ let total=expenses.reduce((s,e)=>s+e.amount,0);
+ document.getElementById("total").textContent=total.toFixed(2)+" Pi";
+ document.getElementById("count").textContent=expenses.length;
+ let list=document.getElementById("list");
+ list.innerHTML="";
+ if(!expenses.length){
+ list.innerHTML="<p>لا توجد مصاريف بعد.</p>";
+ return;
+ }
+ expenses.forEach(e=>{
+ let item=document.createElement("div");
+ item.className="item";
+ let name=document.createElement("span");
+ name.textContent=e.desc+" · "+e.person;
+ let value=document.createElement("strong");
+ value.textContent=e.amount.toFixed(2)+" Pi";
+ item.append(name,value);
+ list.appendChild(item);
+ });
+}
+
+function addExpense(){
+ let desc=document.getElementById("desc").value.trim();
+ let amount=Number(document.getElementById("amount").value);
+ let person=document.getElementById("person").value.trim();
+ if(!desc||!person||!Number.isFinite(amount)||amount<=0){
+ alert("يرجى إدخال جميع المعلومات بشكل صحيح");
+ return;
+ }
+ expenses.push({desc,amount,person});
+ localStorage.setItem("piqisma",JSON.stringify(expenses));
+ document.getElementById("desc").value="";
+ document.getElementById("amount").value="";
+ document.getElementById("person").value="";
+ render();
+}
+render();
+</script>
+</body>
+</html>
