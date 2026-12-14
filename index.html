@@ -7,103 +7,276 @@
 <title>PiQisma</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101923;color:#fff;font-family:Arial,sans-serif;padding:22px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+body{margin:0;padding:20px;background:#101923;color:white;font-family:Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
 .logo{font-size:27px;font-weight:bold;color:#a9e66e}
-.logo span{color:#fff}
-.tag{color:#9eabb7;font-size:13px}
-h1{font-size:27px;margin-bottom:8px}
-p{color:#aab6c2;line-height:1.6}
-.card{background:#1b2937;padding:19px;border-radius:17px;margin:17px 0}
+.tag{font-size:11px;color:#9eabb7}
+h1{font-size:25px}
+p{color:#aab6c2;line-height:1.7}
+.card{background:#1b2937;padding:18px;border-radius:17px;margin:17px 0}
 .balance{font-size:34px;font-weight:bold;color:#a9e66e;margin:12px 0}
-button{background:#a9e66e;color:#14202a;border:0;padding:14px;border-radius:11px;font-size:16px;font-weight:bold;width:100%;cursor:pointer}
-input,select{width:100%;padding:14px;margin:8px 0 15px;border:1px solid #344454;border-radius:10px;background:#101923;color:white;font-size:16px}
-label{color:#cbd5df;font-size:14px}
-h3{margin-top:0}
-.item{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #344454}
-.small{font-size:13px;color:#9eabb7}
+label{display:block;color:#cbd5df;margin:14px 0 7px;font-size:14px}
+input,textarea,select{width:100%;padding:14px;border:1px solid #344454;border-radius:10px;background:#101923;color:white;font-size:16px}
+textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:11px;padding:14px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:#a9e66e;color:#14202a;width:100%;margin-top:17px}
+.secondary{background:#344454;color:white}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tabs button{flex:1;background:#344454;color:white}
+.tabs button.active{background:#a9e66e;color:#14202a}
+.item{padding:13px 0;border-bottom:1px solid #344454}
+.itemtop{display:flex;justify-content:space-between;gap:10px}
+.small{font-size:12px;color:#9eabb7;margin-top:6px}
+.good{color:#a9e66e}
+.bad{color:#ff9b9b}
+.person{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #344454}
+.hidden{display:none}
+.note{font-size:13px;color:#9eabb7}
 </style>
 </head>
 <body>
+
 <header>
- <div class="logo">π <span>PiQisma</span></div>
+ <div class="logo">π PiQisma</div>
  <div class="tag">SMART EXPENSES</div>
 </header>
 
 <h1>قسّم مصاريفك بذكاء 💚</h1>
-<p>اجمع مصاريف أصدقائك واحسب حصة كل شخص بسهولة.</p>
+<p>اجمع مصاريف أصدقائك واعرف حصة كل شخص ومين إله ومين عليه.</p>
 
 <div class="card">
- <div class="small">إجمالي مصاريف المجموعة</div>
+ <div class="small">إجمالي المصاريف</div>
  <div class="balance" id="total">0.00 Pi</div>
- <div class="small">عدد المصاريف المسجلة</div>
+ <div class="small">عدد المصاريف</div>
  <h3 id="count">0</h3>
 </div>
 
 <div class="card">
- <h3>➕ أضف مصروفاً جديداً</h3>
+ <h3>➕ إضافة مصروف جديد</h3>
+
  <label>وصف المصروف</label>
  <input id="desc" placeholder="مثلاً: فاتورة المطعم">
+
  <label>المبلغ بعملة Pi</label>
  <input id="amount" type="number" min="0.01" step="0.01" placeholder="مثلاً: 10">
- <label>من دفع؟</label>
- <input id="person" placeholder="اسم الشخص">
- <button onclick="addExpense()">إضافة المصروف</button>
+
+ <label>من دفع الفاتورة؟</label>
+ <input id="payer" placeholder="اسم الشخص">
+
+ <label>أسماء المشاركين (افصل بينهم بفاصلة)</label>
+ <input id="people" placeholder="وائل، أحمد، محمد">
+
+ <label>طريقة تقسيم الفاتورة</label>
+ <div class="tabs">
+  <button id="equalBtn" class="active" onclick="setMode('equal')">بالتساوي</button>
+  <button id="customBtn" onclick="setMode('custom')">حسب الحصة</button>
+ </div>
+
+ <div id="equalInfo" class="note">
+  سيتم تقسيم المبلغ بالتساوي على جميع المشاركين.
+ </div>
+
+ <div id="customInfo" class="hidden">
+  <label>حصة كل شخص (كل سطر اسم: مبلغ)</label>
+  <textarea id="shares" placeholder="وائل: 5&#10;أحمد: 3&#10;محمد: 2"></textarea>
+  <p class="note">يجب أن يكون مجموع الحصص مطابقاً للمبلغ.</p>
+ </div>
+
+ <button class="primary" onclick="addExpense()">إضافة المصروف</button>
+</div>
+
+<div class="card">
+ <h3>👥 حساب المشاركين</h3>
+ <p class="note">الموجب يعني أن الشخص له مال، والسالب يعني أنه عليه مال.</p>
+ <div id="balances">لا توجد حسابات بعد.</div>
 </div>
 
 <div class="card">
  <h3>📋 سجل المصاريف</h3>
- <div id="list"><p>لا توجد مصاريف بعد.</p></div>
+ <div id="list">لا توجد مصاريف بعد.</div>
 </div>
 
 <div class="card">
  <h3>🤝 كيف يعمل PiQisma؟</h3>
- <p>1. سجّل المصاريف المشتركة.</p>
- <p>2. احسب إجمالي ما دفعته المجموعة.</p>
- <p>3. اعرف حصة كل شخص.</p>
- <p>4. نضيف لاحقاً تسوية المدفوعات باستخدام Pi.</p>
+ <p>1. أضف المصروف والشخص الذي دفع.</p>
+ <p>2. اختر التقسيم بالتساوي أو حسب حصة كل شخص.</p>
+ <p>3. شاهد حساب كل مشارك تلقائياً.</p>
+ <p>4. اعرف من له ومن عليه.</p>
+ <p class="note">هذه النسخة تجريبية ولا تنفّذ تحويلات Pi حقيقية.</p>
 </div>
 
 <script>
-let expenses=JSON.parse(localStorage.getItem("piqisma")||"[]");
+let mode="equal";
+let expenses=[];
 
-function render(){
- let total=expenses.reduce((s,e)=>s+e.amount,0);
- document.getElementById("total").textContent=total.toFixed(2)+" Pi";
- document.getElementById("count").textContent=expenses.length;
- let list=document.getElementById("list");
- list.innerHTML="";
- if(!expenses.length){
- list.innerHTML="<p>لا توجد مصاريف بعد.</p>";
- return;
+try {
+ const saved=JSON.parse(localStorage.getItem("piqisma_v2"));
+ if(Array.isArray(saved)) expenses=saved;
+ else {
+  const old=JSON.parse(localStorage.getItem("piqisma")||"[]");
+  expenses=old.map(e=>({
+   desc:e.desc,
+   amount:Number(e.amount),
+   payer:e.person,
+   mode:"old",
+   shares:{[e.person]:Number(e.amount)}
+  }));
+  save();
  }
- expenses.forEach(e=>{
- let item=document.createElement("div");
- item.className="item";
- let name=document.createElement("span");
- name.textContent=e.desc+" · "+e.person;
- let value=document.createElement("strong");
- value.textContent=e.amount.toFixed(2)+" Pi";
- item.append(name,value);
- list.appendChild(item);
- });
+} catch(e){expenses=[];}
+
+function save(){
+ localStorage.setItem("piqisma_v2",JSON.stringify(expenses));
+}
+
+function setMode(m){
+ mode=m;
+ document.getElementById("equalBtn").classList.toggle("active",m==="equal");
+ document.getElementById("customBtn").classList.toggle("active",m==="custom");
+ document.getElementById("equalInfo").classList.toggle("hidden",m!=="equal");
+ document.getElementById("customInfo").classList.toggle("hidden",m!=="custom");
 }
 
 function addExpense(){
- let desc=document.getElementById("desc").value.trim();
- let amount=Number(document.getElementById("amount").value);
- let person=document.getElementById("person").value.trim();
- if(!desc||!person||!Number.isFinite(amount)||amount<=0){
- alert("يرجى إدخال جميع المعلومات بشكل صحيح");
- return;
+ const desc=document.getElementById("desc").value.trim();
+ const amount=Math.round(Number(document.getElementById("amount").value)*100)/100;
+ const payer=document.getElementById("payer").value.trim();
+ const names=document.getElementById("people").value
+  .split(/[,،\n]+/).map(x=>x.trim()).filter(Boolean);
+
+ if(!desc||!payer||!Number.isFinite(amount)||amount<=0){
+  alert("أدخل وصف المصروف والمبلغ واسم الدافع بشكل صحيح.");
+  return;
  }
- expenses.push({desc,amount,person});
- localStorage.setItem("piqisma",JSON.stringify(expenses));
+
+ if(!names.includes(payer)) names.push(payer);
+
+ if(!names.length){
+  alert("أدخل أسماء المشاركين.");
+  return;
+ }
+
+ let shares={};
+
+ if(mode==="equal"){
+  let part=Math.floor(amount*100/names.length)/100;
+  names.forEach((n,i)=>{
+   shares[n]=i===names.length-1
+    ? Math.round((amount-part*(names.length-1))*100)/100
+    : part;
+  });
+ } else {
+  const lines=document.getElementById("shares").value.split("\n");
+  for(const line of lines){
+   if(!line.trim()) continue;
+   const parts=line.split(/[:：]/);
+   if(parts.length<2){
+    alert("اكتب كل حصة بهذا الشكل: الاسم: المبلغ");
+    return;
+   }
+   const name=parts[0].trim();
+   const value=Number(parts[1].trim());
+   if(!name||!Number.isFinite(value)||value<0){
+    alert("راجع أسماء ومبالغ الحصص.");
+    return;
+   }
+   shares[name]=Math.round(value*100)/100;
+  }
+  const sum=Object.values(shares).reduce((a,b)=>a+b,0);
+  if(Math.abs(sum-amount)>0.01){
+   alert("مجموع الحصص يجب أن يساوي مبلغ الفاتورة.");
+   return;
+  }
+ }
+
+ expenses.push({desc,amount,payer,mode,shares});
+ save();
+
  document.getElementById("desc").value="";
  document.getElementById("amount").value="";
- document.getElementById("person").value="";
+ document.getElementById("payer").value="";
+ document.getElementById("people").value="";
+ document.getElementById("shares").value="";
  render();
+ alert("تمت إضافة المصروف بنجاح!");
 }
+
+function render(){
+ const total=expenses.reduce((s,e)=>s+Number(e.amount),0);
+ document.getElementById("total").textContent=total.toFixed(2)+" Pi";
+ document.getElementById("count").textContent=expenses.length;
+
+ const balances={};
+
+ expenses.forEach(e=>{
+  const payer=e.payer;
+  balances[payer]=(balances[payer]||0)+Number(e.amount);
+
+  Object.entries(e.shares||{}).forEach(([name,value])=>{
+   balances[name]=(balances[name]||0)-Number(value);
+  });
+ });
+
+ const balanceBox=document.getElementById("balances");
+ balanceBox.innerHTML="";
+
+ const names=Object.keys(balances);
+ if(!names.length) balanceBox.textContent="لا توجد حسابات بعد.";
+
+ names.forEach(name=>{
+  const value=Math.round(balances[name]*100)/100;
+  const row=document.createElement("div");
+  row.className="person";
+  const n=document.createElement("strong");
+  n.textContent=name;
+  const v=document.createElement("strong");
+  v.className=value>=0?"good":"bad";
+  v.textContent=(value>0?"+":"")+value.toFixed(2)+" Pi";
+  row.append(n,v);
+  balanceBox.append(row);
+ });
+
+ const list=document.getElementById("list");
+ list.innerHTML="";
+
+ if(!expenses.length){
+  list.textContent="لا توجد مصاريف بعد.";
+  return;
+ }
+
+ expenses.forEach(e=>{
+  const item=document.createElement("div");
+  item.className="item";
+
+  const top=document.createElement("div");
+  top.className="itemtop";
+
+  const title=document.createElement("strong");
+  title.textContent=e.desc+" · "+e.payer;
+
+  const amount=document.createElement("strong");
+  amount.textContent=Number(e.amount).toFixed(2)+" Pi";
+
+  top.append(title,amount);
+  item.append(top);
+
+  const detail=document.createElement("div");
+  detail.className="small";
+  detail.textContent="طريقة التقسيم: "+
+   (e.mode==="equal"?"بالتساوي":e.mode==="custom"?"حسب الحصة":"سجل سابق");
+  item.append(detail);
+
+  Object.entries(e.shares||{}).forEach(([name,value])=>{
+   const line=document.createElement("div");
+   line.className="small";
+   line.textContent=name+": "+Number(value).toFixed(2)+" Pi";
+   item.append(line);
+  });
+
+  list.append(item);
+ });
+}
+
 render();
 </script>
 </body>
